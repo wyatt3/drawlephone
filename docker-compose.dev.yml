@@ -1,0 +1,26 @@
+services:
+  backend:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install --no-audit --no-fund && npm run dev"
+    environment:
+      PORT: 3000
+      DISCONNECT_TIMEOUT_MS: ${DISCONNECT_TIMEOUT_MS:-30000}
+      REVEAL_PROMPT_MS: ${REVEAL_PROMPT_MS:-5000}
+      REVEAL_DRAWING_MS: ${REVEAL_DRAWING_MS:-10000}
+      NODE_ENV: development
+    volumes:
+      - ./backend:/app
+    ports:
+      - "${DEV_BACKEND_PORT:-3001}:3000"
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install --no-audit --no-fund && npm run dev"
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "${DEV_PORT:-5173}:5173"
+    depends_on:
+      - backend

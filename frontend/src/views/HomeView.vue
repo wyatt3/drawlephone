@@ -1,0 +1,90 @@
+<script setup>
+import { ref } from 'vue';
+import { useSession } from '../stores/session.js';
+
+const { actions } = useSession();
+const mode = ref(null);
+const hostName = ref('');
+const joinName = ref('');
+const joinCode = ref('');
+const submitting = ref(false);
+
+function back() {
+  mode.value = null;
+  hostName.value = '';
+  joinName.value = '';
+  joinCode.value = '';
+}
+
+function onCodeInput(event) {
+  joinCode.value = event.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+}
+
+async function start() {
+  if (submitting.value || !hostName.value.trim()) return;
+  submitting.value = true;
+  await actions.createRoom(hostName.value);
+  submitting.value = false;
+}
+
+async function join() {
+  if (submitting.value || !joinName.value.trim() || joinCode.value.length !== 4) return;
+  submitting.value = true;
+  const result = await actions.joinRoom(joinCode.value, joinName.value);
+  submitting.value = false;
+  if (result.ok) {
+    joinName.value = '';
+    joinCode.value = '';
+  }
+}
+</script>
+
+<template>
+  <section v-if="!mode" class="panel">
+    <h2>Play Drawlephone</h2>
+    <p class="muted">Host a new game, or join one with a four-letter code.</p>
+    <div class="choice-buttons">
+      <button class="primary" @click="mode = 'join'">Join</button>
+      <button @click="mode = 'host'">Host</button>
+    </div>
+  </section>
+
+  <section v-else-if="mode === 'host'" class="panel">
+    <h2>Host a game</h2>
+    <form class="stack" @submit.prevent="start">
+      <input v-model="hostName" type="text" placeholder="Your name" maxlength="24" />
+      <div class="row">
+        <button class="primary" type="submit" :disabled="submitting || !hostName.trim()">Start</button>
+        <button type="button" @click="back()">Back</button>
+      </div>
+    </form>
+  </section>
+
+  <section v-else class="panel">
+    <h2>Join a game</h2>
+    <form class="stack" @submit.prevent="join">
+      <input v-model="joinName" type="text" placeholder="Your name" maxlength="24" />
+      <input
+        :value="joinCode"
+        type="text"
+        placeholder="Four-letter code"
+        maxlength="4"
+        autocapitalize="characters"
+        autocomplete="off"
+        spellcheck="false"
+        class="code-input"
+        @input="onCodeInput"
+      />
+      <div class="row">
+        <button
+          class="primary"
+          type="submit"
+          :disabled="submitting || !joinName.trim() || joinCode.length !== 4"
+        >
+          Join
+        </button>
+        <button type="button" @click="back()">Back</button>
+      </div>
+    </form>
+  </section>
+</template>

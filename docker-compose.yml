@@ -1,0 +1,20 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      PORT: 3000
+      DISCONNECT_TIMEOUT_MS: ${DISCONNECT_TIMEOUT_MS:-30000}
+      REVEAL_PROMPT_MS: ${REVEAL_PROMPT_MS:-5000}
+      REVEAL_DRAWING_MS: ${REVEAL_DRAWING_MS:-10000}
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
