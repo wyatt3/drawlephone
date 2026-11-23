@@ -20,18 +20,20 @@ const you = computed(() => state.room?.you ?? null);
   <div class="app">
     <header class="app-header">
       <span class="app-title">Drawlephone</span>
-      <span v-if="state.room" class="meta">Room {{ state.room.code }}</span>
-      <span v-if="you" class="meta">{{ you.username }}</span>
-      <span v-if="!state.connected" class="meta">Disconnected - reconnecting</span>
-      <button v-if="state.room" @click="actions.leaveRoom()">Leave room</button>
+      <div class="header-meta">
+        <span v-if="state.room" class="code-badge">Room {{ state.room.code }}</span>
+        <span v-if="you" class="meta">{{ you.username }}</span>
+        <span v-if="!state.connected" class="meta status-offline">Disconnected - reconnecting</span>
+        <button v-if="state.room" class="small" @click="actions.leaveRoom()">Leave room</button>
+      </div>
     </header>
 
-    <div v-if="state.error" class="error-banner">
-      <span>{{ state.error }}</span>
-      <button @click="actions.clearError()">Dismiss</button>
-    </div>
-
     <main>
+      <div v-if="state.error" class="error-banner">
+        <span>{{ state.error }}</span>
+        <button @click="actions.clearError()">Dismiss</button>
+      </div>
+
       <div v-if="state.session && !state.room" class="panel">
         <h2>Reconnecting to your room</h2>
         <p class="muted">Waiting for the server to restore your session.</p>

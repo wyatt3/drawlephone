@@ -23,7 +23,9 @@ function isReady(playerId) {
     <ul class="player-list">
       <li v-for="player in state.room.players" :key="player.id">
         <span>{{ player.username }}</span>
-        <span class="tag">{{ isReady(player.id) ? 'Ready' : 'Picking' }}</span>
+        <span :class="isReady(player.id) ? 'tag tag-success' : 'tag'">
+          {{ isReady(player.id) ? 'Ready' : 'Picking' }}
+        </span>
       </li>
     </ul>
   </section>

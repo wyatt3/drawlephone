@@ -24,7 +24,7 @@ const roundFinished = computed(() => (state.room?.roundNo ?? 0) > 0);
       <li v-for="player in state.room.players" :key="player.id">
         <span>
           {{ player.username }}
-          <span v-if="player.isHost" class="tag">Host</span>
+          <span v-if="player.isHost" class="tag tag-primary">Host</span>
         </span>
         <span class="muted">
           {{ player.absent ? 'Out this round' : player.connected ? 'Connected' : 'Disconnected' }}
@@ -34,11 +34,11 @@ const roundFinished = computed(() => (state.room?.roundNo ?? 0) > 0);
   </section>
 
   <section v-if="state.room.you?.isHost" class="panel">
-    <div class="row">
-      <button class="primary" :disabled="!canStart" @click="actions.startRound()">
+    <div class="stack">
+      <button class="primary full-width" :disabled="!canStart" @click="actions.startRound()">
         {{ roundFinished ? 'Start next round' : 'Start round' }}
       </button>
-      <span v-if="!canStart" class="muted">At least two connected players are required.</span>
+      <p v-if="!canStart" class="muted">At least two connected players are required.</p>
     </div>
   </section>
   <section v-else class="panel">

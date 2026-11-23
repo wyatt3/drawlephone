@@ -122,12 +122,55 @@ onUnmounted(() => {
     />
   </div>
 
-  <div v-if="!readonly" class="row" style="margin-top: 0.6rem">
-    <label class="muted">Brush</label>
-    <input v-model.number="size" type="range" min="1" max="30" />
-    <button :class="{ primary: !erasing }" @click="erasing = false">Pen</button>
-    <button :class="{ primary: erasing }" @click="erasing = true">Eraser</button>
-    <button :disabled="localStrokes.length === 0" @click="undo()">Undo</button>
-    <button :disabled="localStrokes.length === 0" @click="clear()">Clear</button>
-  </div>
+  <template v-if="!readonly">
+    <div class="mt-sm">
+      <label class="muted" for="brush-size">Brush size</label>
+      <input
+        id="brush-size"
+        v-model.number="size"
+        class="brush-size"
+        type="range"
+        min="1"
+        max="30"
+      />
+    </div>
+    <div class="toolbar mt-sm">
+      <button
+        type="button"
+        :class="{ primary: !erasing }"
+        aria-label="Pen"
+        title="Pen"
+        @click="erasing = false"
+      >
+        <i class="bi bi-pencil"></i>
+      </button>
+      <button
+        type="button"
+        :class="{ primary: erasing }"
+        aria-label="Eraser"
+        title="Eraser"
+        @click="erasing = true"
+      >
+        <i class="bi bi-eraser"></i>
+      </button>
+      <button
+        type="button"
+        aria-label="Undo"
+        title="Undo"
+        :disabled="localStrokes.length === 0"
+        @click="undo()"
+      >
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <button
+        type="button"
+        aria-label="Clear"
+        title="Clear"
+        :disabled="localStrokes.length === 0"
+        @click="clear()"
+      >
+        <i class="bi bi-trash3"></i>
+      </button>
+    </div>
+  </template>
 </template>

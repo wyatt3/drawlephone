@@ -49,7 +49,7 @@ async function sendGuess() {
     </div>
 
     <div v-else class="stack">
-      <p>
+      <p class="task-label">
         Step {{ task.stepIndex + 1 }} of {{ task.totalSteps }}
         <span v-if="task.kind === 'draw'">- draw what you received</span>
         <span v-else>- guess what the drawing shows</span>
@@ -62,9 +62,9 @@ async function sendGuess() {
 
       <template v-if="task.kind === 'draw'">
         <DrawingCanvas :key="`edit-${task.stepId}`" v-model:strokes="strokes" />
-        <div>
-          <button class="primary" :disabled="submitting" @click="sendDrawing">Send drawing</button>
-        </div>
+        <button class="primary full-width" :disabled="submitting" @click="sendDrawing">
+          Send drawing
+        </button>
       </template>
 
       <template v-else>
@@ -75,11 +75,13 @@ async function sendGuess() {
           placeholder="Your guess"
           @keyup.enter="sendGuess"
         />
-        <div>
-          <button class="primary" :disabled="submitting || !guess.trim()" @click="sendGuess">
-            Send guess
-          </button>
-        </div>
+        <button
+          class="primary full-width"
+          :disabled="submitting || !guess.trim()"
+          @click="sendGuess"
+        >
+          Send guess
+        </button>
       </template>
     </div>
   </section>

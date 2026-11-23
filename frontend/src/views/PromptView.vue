@@ -42,7 +42,7 @@ async function submitCustom() {
       </button>
     </div>
 
-    <div class="row" style="margin-top: 1rem">
+    <div class="row mt-md">
       <button :disabled="submitting" @click="actions.reshuffle()">Shuffle prompts</button>
     </div>
   </section>
@@ -51,11 +51,13 @@ async function submitCustom() {
     <h2>Custom prompt</h2>
     <form class="stack" @submit.prevent="submitCustom">
       <input v-model="customText" type="text" maxlength="120" placeholder="Write your own prompt" />
-      <div>
-        <button class="primary" type="submit" :disabled="submitting || !customText.trim()">
-          Use custom prompt
-        </button>
-      </div>
+      <button
+        class="primary full-width"
+        type="submit"
+        :disabled="submitting || !customText.trim()"
+      >
+        Use custom prompt
+      </button>
     </form>
   </section>
 </template>

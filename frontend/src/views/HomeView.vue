@@ -44,8 +44,8 @@ async function join() {
     <h2>Play Drawlephone</h2>
     <p class="muted">Host a new game, or join one with a four-letter code.</p>
     <div class="choice-buttons">
-      <button class="primary" @click="mode = 'join'">Join</button>
-      <button @click="mode = 'host'">Host</button>
+      <button class="primary full-width" @click="mode = 'join'">Join</button>
+      <button class="full-width" @click="mode = 'host'">Host</button>
     </div>
   </section>
 
@@ -53,9 +53,15 @@ async function join() {
     <h2>Host a game</h2>
     <form class="stack" @submit.prevent="start">
       <input v-model="hostName" type="text" placeholder="Your name" maxlength="24" />
-      <div class="row">
-        <button class="primary" type="submit" :disabled="submitting || !hostName.trim()">Start</button>
-        <button type="button" @click="back()">Back</button>
+      <div class="stack">
+        <button
+          class="primary full-width"
+          type="submit"
+          :disabled="submitting || !hostName.trim()"
+        >
+          Start
+        </button>
+        <button class="full-width" type="button" @click="back()">Back</button>
       </div>
     </form>
   </section>
@@ -75,15 +81,15 @@ async function join() {
         class="code-input"
         @input="onCodeInput"
       />
-      <div class="row">
+      <div class="stack">
         <button
-          class="primary"
+          class="primary full-width"
           type="submit"
           :disabled="submitting || !joinName.trim() || joinCode.length !== 4"
         >
           Join
         </button>
-        <button type="button" @click="back()">Back</button>
+        <button class="full-width" type="button" @click="back()">Back</button>
       </div>
     </form>
   </section>

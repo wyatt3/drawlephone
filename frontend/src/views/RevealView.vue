@@ -21,30 +21,36 @@ const authorLabel = computed(() => {
       {{ reveal.ownerName }}'s chain - step {{ reveal.index }} of {{ reveal.total }}
     </p>
 
-    <div v-if="item?.type === 'intro'" class="text-card">
+    <div v-if="item?.type === 'intro'" class="text-card intro-card">
       {{ item.authorName }}'s word was...
     </div>
 
     <template v-else>
-      <p class="muted" style="margin: 0">{{ authorLabel }} {{ item?.authorName }}</p>
+      <p class="muted author-line">{{ authorLabel }} {{ item?.authorName }}</p>
       <div v-if="item?.type === 'draw'" class="drawing-display">
         <DrawingCanvas :key="`reveal-${reveal.ownerId}-${reveal.index}`" :strokes="item.content" readonly />
       </div>
       <div v-else class="text-card">{{ item?.content }}</div>
     </template>
 
-    <div v-if="reveal.canControl" class="row" style="margin-top: 1rem">
-      <button :class="{ primary: reveal.mode === 'manual' }" @click="actions.setRevealMode('manual')">
-        Manual
-      </button>
-      <button :class="{ primary: reveal.mode === 'auto' }" @click="actions.setRevealMode('auto')">
-        Auto
-      </button>
-      <button v-if="reveal.mode === 'manual'" class="primary" @click="actions.advanceReveal()">
+    <div v-if="reveal.canControl" class="stack mt-md">
+      <div class="row">
+        <button :class="{ primary: reveal.mode === 'manual' }" @click="actions.setRevealMode('manual')">
+          Manual
+        </button>
+        <button :class="{ primary: reveal.mode === 'auto' }" @click="actions.setRevealMode('auto')">
+          Auto
+        </button>
+      </div>
+      <button
+        v-if="reveal.mode === 'manual'"
+        class="primary full-width"
+        @click="actions.advanceReveal()"
+      >
         Next
       </button>
     </div>
-    <p v-else class="muted" style="margin-top: 1rem">
+    <p v-else class="muted mt-md">
       {{ reveal.mode === 'auto' ? 'Auto-playing.' : `Waiting for ${reveal.ownerName} to advance.` }}
     </p>
   </section>
