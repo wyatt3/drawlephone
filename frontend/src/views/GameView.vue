@@ -46,6 +46,29 @@ async function sendGuess() {
 
     <div v-if="!task">
       <p>You are caught up. The next task will appear here as soon as it arrives.</p>
+
+      <div v-if="game.playerQueues?.length" class="mt-md">
+        <p class="task-label">Queue watch</p>
+        <table class="queue-table">
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th class="queue-count">Tasks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="player in game.playerQueues" :key="player.id">
+              <td>
+                {{ player.username }}
+                <span v-if="player.id === state.room.you?.id" class="muted">(you)</span>
+                <span v-if="player.absent" class="muted"> - out this round</span>
+                <span v-else-if="!player.connected" class="muted"> - disconnected</span>
+              </td>
+              <td class="queue-count">{{ player.queueLength }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div v-else class="stack">
@@ -53,6 +76,10 @@ async function sendGuess() {
         Step {{ task.stepIndex + 1 }} of {{ task.totalSteps }}
         <span v-if="task.kind === 'draw'">- draw what you received</span>
         <span v-else>- guess what the drawing shows</span>
+      </p>
+
+      <p v-if="task.fromPlayerName" class="muted">
+        {{ inputIsStrokes ? 'Drawing' : 'Prompt' }} from {{ task.fromPlayerName }}
       </p>
 
       <div v-if="inputIsText" class="text-card">{{ task.input }}</div>
@@ -63,16 +90,17 @@ async function sendGuess() {
       <template v-if="task.kind === 'draw'">
         <DrawingCanvas :key="`edit-${task.stepId}`" v-model:strokes="strokes" />
         <button class="primary full-width" :disabled="submitting" @click="sendDrawing">
-          Send drawing
+          Send to {{ task.toPlayerName }}
         </button>
       </template>
 
       <template v-else>
         <input
-          v-model="guess"
+          :value="guess"
           type="text"
           maxlength="200"
           placeholder="Your guess"
+          @input="guess = $event.target.value"
           @keyup.enter="sendGuess"
         />
         <button
@@ -80,7 +108,7 @@ async function sendGuess() {
           :disabled="submitting || !guess.trim()"
           @click="sendGuess"
         >
-          Send guess
+          Send to {{ task.toPlayerName }}
         </button>
       </template>
     </div>

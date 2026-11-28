@@ -11,7 +11,7 @@ export function buildRevealItems(chain, playerCount) {
     if (step.status === 'blank') continue;
     if (step.kind === 'prompt') {
       items.push({ type: 'prompt', content: step.output, authorId: step.ownerId });
-    } else if (step.kind === 'draw') {
+    } else if (Array.isArray(step.output)) {
       items.push({ type: 'draw', content: step.output, authorId: step.ownerId });
     } else {
       items.push({ type: 'guess', content: step.output, authorId: step.ownerId });

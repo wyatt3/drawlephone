@@ -269,6 +269,32 @@ main {
   font-size: 0.8rem;
 }
 
+.queue-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+.queue-table th,
+.queue-table td {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.queue-table th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.queue-table .queue-count {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .tag {
   display: inline-block;
   padding: 0.15rem 0.5rem;

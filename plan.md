@@ -68,8 +68,8 @@ In both cases the final step of every chain is a guess.
 
 - Each player is issued a **session token** so they can rejoin the room.
 - If a player is disconnected for **30 seconds**, their step is **skipped**: their queue is **forwarded directly to the next player**, so they don't hold up the other players' chains.
-- Skipping a step may break the draw/guess alternation for the affected prompts. This is accepted.
 - A skipped step is recorded as **blank** in the chain. Blank steps are skipped during the reveal (see section 6).
+- When a skip forwards content, the next player's action follows the content type they receive (drawing -> guess, text -> draw) so chains stay coherent even if the original alternation pattern is disrupted.
 - If the host is disconnected for 30 seconds, the **next player is promoted to host**.
 
 ## 6. Reveal Phase

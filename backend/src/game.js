@@ -17,6 +17,14 @@ export function stepKind(playerCount, index) {
   return index % 2 === 1 ? 'draw' : 'guess';
 }
 
+export function effectiveStepKind(step) {
+  if (!step) return 'guess';
+  if (step.kind === 'prompt') return 'prompt';
+  if (Array.isArray(step.input)) return 'guess';
+  if (typeof step.input === 'string') return 'draw';
+  return step.kind;
+}
+
 export function createRound(playerIds, rng = Math.random) {
   const passOrder = shuffle(playerIds, rng);
   const count = passOrder.length;
@@ -139,7 +147,7 @@ export function submitStep(round, playerId, stepId, output, isAbsent) {
   if (isAbsent(playerId)) {
     return { ok: false, error: 'You are not participating in this round.' };
   }
-  if (!validOutput(found.step.kind, output)) {
+  if (!validOutput(effectiveStepKind(found.step), output)) {
     return { ok: false, error: 'Invalid submission.' };
   }
 

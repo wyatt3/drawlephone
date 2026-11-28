@@ -2,17 +2,17 @@
 import { ref } from 'vue';
 import { useSession } from '../stores/session.js';
 
-const { actions } = useSession();
+const { state, actions } = useSession();
 const mode = ref(null);
-const hostName = ref('');
-const joinName = ref('');
+const hostName = ref(state.savedName);
+const joinName = ref(state.savedName);
 const joinCode = ref('');
 const submitting = ref(false);
 
 function back() {
   mode.value = null;
-  hostName.value = '';
-  joinName.value = '';
+  hostName.value = state.savedName;
+  joinName.value = state.savedName;
   joinCode.value = '';
 }
 
@@ -52,7 +52,13 @@ async function join() {
   <section v-else-if="mode === 'host'" class="panel">
     <h2>Host a game</h2>
     <form class="stack" @submit.prevent="start">
-      <input v-model="hostName" type="text" placeholder="Your name" maxlength="24" />
+      <input
+        :value="hostName"
+        type="text"
+        placeholder="Your name"
+        maxlength="24"
+        @input="hostName = $event.target.value"
+      />
       <div class="stack">
         <button
           class="primary full-width"
@@ -69,7 +75,13 @@ async function join() {
   <section v-else class="panel">
     <h2>Join a game</h2>
     <form class="stack" @submit.prevent="join">
-      <input v-model="joinName" type="text" placeholder="Your name" maxlength="24" />
+      <input
+        :value="joinName"
+        type="text"
+        placeholder="Your name"
+        maxlength="24"
+        @input="joinName = $event.target.value"
+      />
       <input
         :value="joinCode"
         type="text"

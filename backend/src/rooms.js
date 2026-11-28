@@ -9,6 +9,7 @@ import {
   createRound,
   beginRound,
   activeStep,
+  effectiveStepKind,
   submitStep as submitRoundStep,
   skipPlayerSteps,
   allChainsComplete,
@@ -495,20 +496,57 @@ export class RoomManager {
 
     if (room.phase === 'PLAYING' && room.round) {
       const active = activeStep(room.round, viewerId);
+      let task = null;
+      if (active) {
+        let fromId = active.chain.ownerId;
+        for (let i = active.step.index - 1; i >= 0; i -= 1) {
+          const previous = active.chain.steps[i];
+          if (previous.status !== 'blank' && previous.output != null) {
+            fromId = previous.ownerId;
+            break;
+          }
+        }
+
+        let toId = active.chain.ownerId;
+        for (let i = active.step.index + 1; i < active.chain.steps.length; i += 1) {
+          const candidate = active.chain.steps[i];
+          if (!this.isAbsent(room, candidate.ownerId)) {
+            toId = candidate.ownerId;
+            break;
+          }
+        }
+
+        task = {
+          stepId: active.step.id,
+          kind: effectiveStepKind(active.step),
+          input: active.step.input,
+          stepIndex: active.step.index,
+          totalSteps: active.chain.steps.length,
+          chainOwnerId: active.step.chainOwnerId,
+          fromPlayerName:
+            fromId === viewerId
+              ? null
+              : room.players.get(fromId)?.username ?? 'Former player',
+          toPlayerName: room.players.get(toId)?.username ?? 'Former player',
+        };
+      }
       state.game = {
         queueLength: room.round.queues[viewerId]?.length ?? 0,
-        task: active
-          ? {
-              stepId: active.step.id,
-              kind: active.step.kind,
-              input: active.step.input,
-              stepIndex: active.step.index,
-              totalSteps: active.chain.steps.length,
-              chainOwnerId: active.step.chainOwnerId,
-            }
-          : null,
+        task,
         completedChains: room.round.chains.filter((chain) => chain.complete).length,
         totalChains: room.round.chains.length,
+        playerQueues: (room.round.passOrder ?? [...room.players.keys()])
+          .filter((id) => room.players.has(id))
+          .map((id) => {
+            const player = room.players.get(id);
+            return {
+              id,
+              username: player?.username ?? 'Former player',
+              queueLength: room.round.queues[id]?.length ?? 0,
+              connected: Boolean(player?.socketId),
+              absent: Boolean(player?.absent),
+            };
+          }),
       };
     }
 

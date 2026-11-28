@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   stepKind,
+  effectiveStepKind,
   createRound,
   beginRound,
   submitStep,
@@ -98,4 +99,38 @@ test('consecutive skips cascade without stalling the chain', () => {
   assert.equal(chain.steps[1].status, 'blank');
   assert.equal(chain.steps[2].status, 'pending');
   assert.ok(round.queues[chain.steps[2].ownerId].includes(chain.steps[2].id));
+});
+
+test('skipping a guess step keeps drawing input aligned to a guess action', () => {
+  const round = createRound(players, rng);
+  beginRound(round, promptsById, () => false);
+
+  const first = activeStep(round, 'a').step;
+  const chain = round.chains.find((candidate) => candidate.ownerId === first.chainOwnerId);
+  const guessStep = chain.steps[1];
+  const nextStep = chain.steps[2];
+
+  assert.equal(submitStep(round, first.ownerId, first.id, strokes, () => false).ok, true);
+  assert.equal(guessStep.kind, 'guess');
+  assert.deepEqual(guessStep.input, strokes);
+
+  skipPlayerSteps(round, guessStep.ownerId, (id) => id === guessStep.ownerId);
+
+  assert.equal(guessStep.status, 'blank');
+  assert.deepEqual(nextStep.input, strokes);
+  assert.equal(effectiveStepKind(nextStep), 'guess');
+  assert.equal(
+    submitStep(round, nextStep.ownerId, nextStep.id, 'a guess', () => false).ok,
+    true,
+  );
+  assert.equal(nextStep.output, 'a guess');
+});
+
+test('effective step kind follows input when skips disrupt preassigned kinds', () => {
+  assert.equal(
+    effectiveStepKind({ kind: 'draw', input: [{ size: 1, points: [{ x: 0, y: 0 }] }] }),
+    'guess',
+  );
+  assert.equal(effectiveStepKind({ kind: 'guess', input: 'prompt text' }), 'draw');
+  assert.equal(effectiveStepKind({ kind: 'prompt', input: null }), 'prompt');
 });

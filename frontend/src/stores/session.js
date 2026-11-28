@@ -2,6 +2,8 @@ import { reactive } from 'vue';
 import { io } from 'socket.io-client';
 
 const STORAGE_KEY = 'drawlephone.session';
+const NAME_KEY = 'drawlephone.name';
+const USERNAME_LIMIT = 24;
 
 function readStoredSession() {
   try {
@@ -16,10 +18,31 @@ function writeStoredSession(value) {
   else localStorage.removeItem(STORAGE_KEY);
 }
 
+function readSavedName() {
+  try {
+    const value = localStorage.getItem(NAME_KEY);
+    return typeof value === 'string' ? value.trim().slice(0, USERNAME_LIMIT) : '';
+  } catch {
+    return '';
+  }
+}
+
+function writeSavedName(value) {
+  const name = String(value ?? '').trim().slice(0, USERNAME_LIMIT);
+  try {
+    if (name) localStorage.setItem(NAME_KEY, name);
+    else localStorage.removeItem(NAME_KEY);
+  } catch {
+    // Ignore storage failures and keep the in-memory value.
+  }
+  return name;
+}
+
 const state = reactive({
   connected: false,
   room: null,
   session: readStoredSession(),
+  savedName: readSavedName(),
   error: '',
 });
 
@@ -68,16 +91,17 @@ function connect() {
   });
 }
 
-function remember(result) {
+function remember(result, username) {
   if (!result.ok) return result;
+  state.savedName = writeSavedName(username);
   state.session = { code: result.code, token: result.token };
   writeStoredSession(state.session);
   return result;
 }
 
 const actions = {
-  createRoom: (username) => setError(request('room:create', { username }).then(remember)),
-  joinRoom: (code, username) => setError(request('room:join', { code, username }).then(remember)),
+  createRoom: (username) => setError(request('room:create', { username }).then((result) => remember(result, username))),
+  joinRoom: (code, username) => setError(request('room:join', { code, username }).then((result) => remember(result, username))),
   startRound: () => setError(request('room:start')),
   reshuffle: () => setError(request('prompt:reshuffle')),
   submitPrompt: (prompt) => setError(request('prompt:submit', prompt)),

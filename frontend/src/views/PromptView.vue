@@ -50,7 +50,13 @@ async function submitCustom() {
   <section class="panel">
     <h2>Custom prompt</h2>
     <form class="stack" @submit.prevent="submitCustom">
-      <input v-model="customText" type="text" maxlength="120" placeholder="Write your own prompt" />
+      <input
+        :value="customText"
+        type="text"
+        maxlength="120"
+        placeholder="Write your own prompt"
+        @input="customText = $event.target.value"
+      />
       <button
         class="primary full-width"
         type="submit"
